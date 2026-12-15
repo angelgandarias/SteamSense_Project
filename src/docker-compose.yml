@@ -1,0 +1,24 @@
+name: steamsense
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: steamsense-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: steamsense_user
+      POSTGRES_PASSWORD: steamsense_password
+      POSTGRES_DB: postgres # default initial db, our script creates the other two
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U steamsense_user -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
